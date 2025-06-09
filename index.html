@@ -1,0 +1,67 @@
+<!--
+ * @Author: theajack
+ * @Date: 2023-04-04 23:20:27
+ * @Description: Coding something
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite npm demo</title>
+    <!-- <script src="https://unpkg.com/eruda"></script>
+    <script>eruda.init()</script> -->
+    <style>
+      body {
+        background-color: #222;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- <script src="/src/base/bundle.min.js"></script> -->
+    <script src="http://localhost:3000/src/base/bundle.min.js"></script>
+    <script type="module" src="/dev/index.ts"></script>
+
+
+    <div>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+    </div>
+    <script>
+      function click(event){
+        event.target.style.color = 'red';
+        setTimeout(() => {
+          event.target.style.color = '#fff';
+        }, 1000);
+      }
+      Array.from(document.getElementsByTagName('h1')).forEach(h1 => {
+        h1.addEventListener('click', click);
+      })
+    </script>
+  </body>
+</html>

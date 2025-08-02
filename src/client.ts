@@ -7,32 +7,43 @@
 
 import {IMouseOptions, MouseMock} from './mouse-mock';
 import PointerBase64 from './pointer.img';
+import {withResolve} from './shared/util';
 
 export type IFinger = 'index' | 'middle' | 'ring' | 'pinky';
 
 export interface IClientOptions extends IMouseOptions {
     touchThreshold?: number;
     onHandMove?: (x: number, y: number) => void;
-    onHandTouch?: (finger: IFinger, touched: boolean) => void;
+    onFingerTouch?: (finger: IFinger, touched: boolean) => void;
     onOriginData?: (data: any) => void;
+    onRenderReady?: ()=>void;
     showPointer?: boolean;
 }
 
 // http://localhost:1234/?model=mediapipe_hands
-export class Client {
-    private pointer?: HTMLElement;
+export class FingerMouseClient {
+    pointer?: HTMLElement;
     private px: number;
     private py: number;
     private width: number;
     private height: number;
-    private mouse: MouseMock;
+    mouse: MouseMock;
+
+    destroy: ()=>void;
+
+    isRenderReady = false;
+
+    private _readyResolve: any;
+
+    ready: Promise<void>;
 
     // @ts-ignore
     private options: Required<IClientOptions> = {
         touchThreshold: 25,
         onHandMove: () => {},
-        onHandTouch: () => {},
-        onOriginData: () => {},
+        onFingerTouch: () => {},
+        // onOriginData: () => {},
+        onRenderReady: () => {},
         showPointer: true,
     };
 
@@ -44,10 +55,19 @@ export class Client {
         this.px = 0;
         this.py = 0;
         this.mouse = new MouseMock(options);
+
+        const {promise, resolve} = withResolve();
+        this._readyResolve = resolve;
+        this.ready = promise;
     }
 
+    _onReady () {
+        this._readyResolve?.();
+        this.isRenderReady = true;
+        this.options.onRenderReady();
+    }
 
-    _countClientPos (point) {
+    private _countClientPos (point) {
         const { width, height } = this;
 
         const rateX = (width - point.x) / width;
@@ -56,7 +76,7 @@ export class Client {
         return { x: rateX * window.innerWidth, y: rateY * window.innerHeight };
     }
 
-    setSize (width, height) {
+    _setSize (width: number, height: number) {
         this.width = width;
         this.height = height;
     }
@@ -68,8 +88,13 @@ export class Client {
         ring: false,
         pinky: false,
     };
-    receiveHand (hand) {
 
+    isFingerTouched (finger: IFinger) {
+        return this._clickState[finger];
+    }
+
+    _receiveHand (hand: any) {
+        this.options.onOriginData?.(hand);
         let thumb: {x: number, y: number} = {} as any;
         const fingers: Record<keyof typeof this._clickState, {x: number, y: number}> = {} as any;
 
@@ -106,8 +131,8 @@ export class Client {
             const touched = dis < this.options.touchThreshold;
             if (this._clickState[key] !== touched) {
                 this._clickState[key] = touched;
-                this.options.onHandTouch(key as IFinger, touched);
-                this.mouse.onHandTouch(key as IFinger, touched);
+                this.options.onFingerTouch(key as IFinger, touched);
+                this.mouse._onFingerTouch(key as IFinger, touched);
             }
             if (touched) {
                 isAnyTouch = true;
@@ -121,7 +146,7 @@ export class Client {
         // console.log(`x: ${client.x}, y: ${client.y}`);
 
         this.options.onHandMove(client.x, client.y);
-        this.mouse.onHandMove(client.x, client.y);
+        this.mouse._onHandMove(client.x, client.y);
 
         if (this.options.showPointer) {
             this.pointer!.style.left = `${client.x - 5}px`;
@@ -130,7 +155,7 @@ export class Client {
         }
     }
 
-    _createPoint () {
+    private _createPoint () {
         const point = document.createElement('div');
         document.body.appendChild(point);
         point.setAttribute(

@@ -13,15 +13,13 @@
     <script>eruda.init()</script> -->
     <style>
       body {
-        background-color: #222;
+        background-color: #444;
       }
     </style>
   </head>
   <body>
-    <!-- <script src="/src/base/bundle.min.js"></script> -->
-    <script src="http://localhost:3000/src/base/bundle.min.js"></script>
+    <!-- <script type="text/javascript" src="/base/bundle.min.js"></script> -->
     <script type="module" src="/dev/index.ts"></script>
-
 
     <div>
       <h1>Hello World!</h1>
@@ -54,9 +52,12 @@
     </div>
     <script>
       function click(event){
-        event.target.style.color = 'red';
+        const el = event.target;
+        el.style.color = 'red';
+        el.innerText = 'You clicked me!'
         setTimeout(() => {
-          event.target.style.color = '#fff';
+          el.style.color = '#fff';
+          el.innerText = 'Hello World!'
         }, 1000);
       }
       Array.from(document.getElementsByTagName('h1')).forEach(h1 => {

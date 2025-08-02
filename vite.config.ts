@@ -7,10 +7,11 @@ import {UserConfig, defineConfig} from 'vite';
 import {babel} from '@rollup/plugin-babel';
 import {resolve} from 'path';
 import pkg from './package.json';
-import {execSync} from 'child_process';
-import {writeFileSync, copyFileSync} from 'fs';
+// import {execSync} from 'child_process';
+import {writeFileSync, copyFileSync, readFileSync} from 'fs';
 import commonjs from 'vite-plugin-commonjs';
 import rollupCommonjs from '@rollup/plugin-commonjs';
+import {execSync} from 'child_process';
 
 const {version, ebuild, dependencies = {}, name} = pkg;
 
@@ -29,6 +30,12 @@ export default defineConfig(({mode}) => {
     })[mode]();
 
     return {
+        // optimizeDeps: {
+        //     exclude: [
+        //         // '@tensorflow-models/hand-pose-detection',
+        //         'src/base/bundle.min.js',
+        //     ],
+        // },
         define: {
             __DEV__: isDev,
             __VERSION__: `"${pubVersion}"`,
@@ -46,9 +53,10 @@ export default defineConfig(({mode}) => {
 function geneDevConfig (): UserConfig {
     return {
         plugins: [commonjs(/* options */)],
+        // publicDir: 'public',
         server: {
             host: '0.0.0.0',
-            port: 5173,
+            port: 5175,
         },
     };
 }
@@ -73,8 +81,9 @@ function geneBuildConfig (): UserConfig {
             {
                 name: 'generate-npm-stuff',
                 writeBundle () {
-                // execSync(`npx dts-bundle-generator -o npm/${fileName}.es.min.d.ts src/index.ts`);
+                    execSync(`npx dts-bundle-generator -o npm/${fileName}.es.min.d.ts src/index.ts`);
                     generatePackage();
+                    dirtyWorks();
                 }
             },
         ],
@@ -85,7 +94,7 @@ function geneBuildConfig (): UserConfig {
             lib: {
                 entry: resolve(__dirname, 'src/index.ts'), // 打包的入口文件
                 name: ebuild.libName, // 包名
-                formats: ['es', 'iife', 'cjs'], // 打包模式，默认是es和umd都打
+                formats: ['es', 'iife'], // 打包模式，默认是es和umd都打
                 fileName: (format: string) => `${fileName}.${format}.min.js`,
             },
             rollupOptions: {
@@ -113,10 +122,23 @@ function generatePackage () {
     writeFileSync('./npm/package.json', JSON.stringify({
         ...ebuild.publish,
         dependencies,
-        'main': `${fileName}.cjs.min.js`,
+        'main': `${fileName}.es.min.js`,
         'module': `${fileName}.es.min.js`,
         'unpkg': `${fileName}.iife.min.js`,
         'jsdelivr': `${fileName}.iife.min.js`,
         'typings': `${fileName}.es.min.d.ts`,
     }, null, 2), 'utf8');
+}
+
+function dirtyWorks () {
+    replaceNpmFileContent(`${fileName}.es.min.js`, content => {
+        // 将 es.min.js 中 require("node-fetch") 替换为 {}
+        return content.replace(/require\("node-fetch"\)/g, '{}');
+    });
+}
+
+function replaceNpmFileContent (fileName: string, mod: (content: string) => string) {
+    const esMinJs = resolve(__dirname, 'npm', fileName);
+    const content = readFileSync(esMinJs, 'utf8');
+    writeFileSync(esMinJs, mod(content), 'utf8');
 }

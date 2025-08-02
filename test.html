@@ -8,17 +8,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="content-security-policy" content="script-src 'self'">
     <title>Document</title>
+    <style>
+        body {
+            background-color: #222;
+        }
+    </style>
 </head>
 <body>
-    <script src="./src/base/bundle.min.js"></script>
-    <script src="./npm/vite-npm.iife.min.js"></script>
+    <!-- <script src="crx-dist/js/content-script/content-script.min.js"></script> -->
+    <!-- <script src="./src/base/bundle.min.js"></script> -->
+    <script src="./npm/finger-mouse.iife.min.js"></script>
+
+    <div>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+      <h1>Hello World!</h1>
+    </div>
+    <script>
+      function click(event){
+        event.target.style.color = 'red';
+        setTimeout(() => {
+          event.target.style.color = '#fff';
+        }, 1000);
+      }
+      Array.from(document.getElementsByTagName('h1')).forEach(h1 => {
+        h1.addEventListener('click', click);
+      })
+    </script>
 
     <script>
-        ViteNpm.initHandMouse({
+        FingerMouse.initFingerMouse({
             onRenderReady () {
                 console.log('render ready');
-            }
+            },
+            cdnMirror: FingerMouse.CDN_MIRROR.JSDELIVR_CN,
         });
     </script>
 </body>

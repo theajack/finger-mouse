@@ -102,3 +102,15 @@ export async function setBackendAndEnvFlags (flagConfig, backend) {
         await resetBackend($backend);
     }
 }
+
+
+export function withResolve<T = any, Err = any> () {
+    let resolve!: (data?: T) => void;
+    let reject!: (Err?: Err) => void;
+    const promise = new Promise<T>((res, rej) => {
+        // @ts-ignore
+        resolve = res;
+        reject = rej;
+    });
+    return {promise, resolve, reject};
+}

@@ -4,9 +4,13 @@
  * @Description: Coding something
  */
 
+
 declare global {
+    type Long = any
     interface Window {
+        __FM_MIRROR__: string;
     }
 }
+
 
 export {};

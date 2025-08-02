@@ -22,7 +22,7 @@ export interface IMouseEvent extends IMouseMoveEvent {
 }
 
 export interface IMouseOptions {
-    enabled?: boolean;
+    // enabled?: boolean;
     disableDefaultAction?: boolean;
     onMouseDown?: (e: IMouseEvent) => void;
     onMouseUp?: (e: IMouseEvent) => void;
@@ -31,14 +31,15 @@ export interface IMouseOptions {
 
 export class MouseMock {
 
-    private clientX = 0;
-    private clientY = 0;
-    private isIndexDown = false;
-    private isMiddleDown = false;
+    clientX = 0;
+    clientY = 0;
+    isIndexDown = false;
+    isMiddleDown = false;
+    
     private scrollEl: HTMLElement|null = null;
 
     private options: Required<IMouseOptions> = {
-        enabled: true,
+        // enabled: true,
         disableDefaultAction: false,
         onMouseDown: () => {},
         onMouseUp: () => {},
@@ -49,8 +50,8 @@ export class MouseMock {
         Object.assign(this.options, options);
     }
 
-    onHandMove (x: number, y: number) {
-        if (!this.options.enabled) return;
+    _onHandMove (x: number, y: number) {
+        // if (!this.options.enabled) return;
         const prevY = this.clientY;
         this.clientY = y;
         this.clientX = x;
@@ -64,8 +65,8 @@ export class MouseMock {
         });
     }
 
-    onHandTouch (finger: IFinger, touched: boolean) {
-        if (!this.options.enabled) return;
+    _onFingerTouch (finger: IFinger, touched: boolean) {
+        // if (!this.options.enabled) return;
         const el = document.elementFromPoint(this.clientX, this.clientY) as HTMLElement;
         if (finger === 'index') {
             this.isIndexDown = touched;

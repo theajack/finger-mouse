@@ -1,0 +1,127 @@
+<!--
+ * @Author: chenzhongsheng
+ * @Date: 2025-06-05 21:10:44
+ * @Description: Coding something
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="content-security-policy" content="script-src 'self'">
+    <title>Document</title>
+    <style>
+        body {
+            background-color: #444;
+            color: #fff;
+            margin: 0;
+            padding: 0 15px;
+        }
+        h2 {
+            margin: 0;
+            padding: 10px 5px;
+        }
+        h1 {
+            margin: 0;
+            padding: 15px 5px;
+        }
+        pre{
+            padding: 5px;
+            background-color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+      <h1>
+        <a style="color: White" href="https://github.com/theajack/finger-mouse">Finger Mouse Demo</a>
+        <span id="mirror" style="font-size: 18px; text-decoration: underline; cursor: pointer;">--</span>
+        <span href="https://github.com/theajack/finger-mouse" style="font-size: 18px; text-decoration: underline; cursor: pointer;">GitHub</span>
+      </h1>
+      <div>Touching the thumb and index finger can trigger a click, while pinching the tips of the thumb, index finger, and middle finger and sliding up or down can simulate the upward and downward scrolling of the mouse wheel.(大拇指和食指触碰可以触发点击，大拇指食指中指指尖捏住 上下滑动可以模拟鼠标滚轮上下滑动)</div>
+
+      <div style="background-color: #555; padding: 5px;">
+        <div style="font-weight: bold; margin: 5px 0;">Quick Start</div>
+
+        <div>Using with npm</div>
+
+        <pre><code>npm i finger-mouse</code></pre>
+
+        <pre><code>import { initFingerMouse } from 'finger-mouse';
+initFingerMouse();</code></pre>
+
+        <div>Using with CDN</div>
+
+        <pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/finger-mouse"&gt;&lt;/script&gt;
+&lt;script&gt;
+    FingerMouse.initFingerMouse();
+&lt;/script&gt;</code></pre>
+
+      </div>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+      <h2>Click Me!</h2>
+    </div>
+    <script>
+      function click(event){
+        const el = event.target;
+        if(el.innerText !== 'Click Me!') return;
+        console.log(event);
+        el.style.color = 'red';
+        el.innerText = 'You clicked me!'
+        setTimeout(() => {
+          el.style.color = '#ddd';
+          el.innerText = 'Click Me!'
+        }, 1000);
+      };
+      Array.from(document.getElementById('container').children).forEach(h1 => {
+        h1.addEventListener('click', click);
+      });
+    </script>
+    <script>
+        const isCnMirror = location.search.includes('cn');
+        const cdn = isCnMirror ? 'https://cdn.jsdmirror.com/npm' : 'https://cdn.jsdelivr.net/npm';
+        const script = document.createElement('script');
+        const el = document.getElementById('mirror');
+        el.innerText = isCnMirror ? '(Switch to official mirror)': '(Switch to CN mirror)';
+        el.onclick = ()=>{
+            location.href = 'https://theajack.github.io/finger-mouse' + (isCnMirror ? '': '?cn');
+        }    
+        script.src = `${cdn}/finger-mouse`;
+        document.body.appendChild(script);
+        script.onload = () => {
+            FingerMouse.initFingerMouse({
+                showCamera: true,
+                showOriginPointer: true,
+                cdnMirror: cdn,
+                onRenderReady () {
+                    console.log('FingerMouse is ready');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

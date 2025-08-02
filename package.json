@@ -1,25 +1,25 @@
 {
-    "name": "hand-mouse",
+    "name": "finger-mouse",
     "ebuild": {
-        "libName": "ViteNpm",
-        "fileName": "vite-npm",
+        "libName": "FingerMouse",
+        "fileName": "finger-mouse",
         "publish": {
-            "name": "vite-npm",
+            "name": "finger-mouse",
             "version": "0.0.1",
-            "description": "",
+            "description": "Mouse control with hand gestures",
             "repository": {
                 "type": "git",
-                "url": "https://github.com/USER/REPO"
+                "url": "https://github.com/theajack/finger-mouse"
             },
             "keywords": [
-                ""
+                "finger-mouse"
             ],
-            "author": "USER",
-            "license": "",
+            "author": "theajack",
+            "license": "MIT",
             "bugs": {
-                "url": "https://github.com/USER/REPO/issues"
+                "url": "https://github.com/theajack/finger-mouse/issues"
             },
-            "homepage": "https://USER.github.io/REPO",
+            "homepage": "https://theajack.github.io/finger-mouse",
             "publishConfig": {
                 "registry": "https://registry.npmjs.org/",
                 "tag": "latest"
@@ -52,15 +52,15 @@
         "up-fs": "^0.0.1",
         "vite": "^4.2.0",
         "vite-plugin-commonjs": "^0.10.4",
-        "vite-plugin-require-transform": "^1.0.21"
-    },
-    "dependencies": {
+        "vite-plugin-require-transform": "^1.0.21",
         "@mediapipe/hands": "~0.4.0",
         "@tensorflow/tfjs-backend-wasm": "^4.9.0",
         "@tensorflow/tfjs-backend-webgl": "^4.9.0",
         "@tensorflow/tfjs-converter": "^4.9.0",
         "@tensorflow/tfjs-core": "^4.9.0",
         "scatter-gl": "0.0.8"
+    },
+    "dependencies": {
     },
     "description": "Ebuild project",
     "author": "author"

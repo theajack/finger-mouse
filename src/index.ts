@@ -17,16 +17,21 @@
 
 // import Base from './base/bundle.min';
 
+
 // console.log(Base);
 import {mpHands, handdetection} from './hand-pose';
 
 import {Camera, ICameraOptions} from './camera';
 import {setupDatGui} from './option-panel';
 import {STATE} from './shared/params';
-import {setBackendAndEnvFlags} from './shared/util';
+import {setBackendAndEnvFlags, withResolve} from './shared/util';
+import {FingerMouseClient} from './client';
 
-let detector, camera;
-let rafId;
+export {CDN_MIRROR} from './hand-pose';
+
+
+let detector: any, camera: Camera;
+let rafId: any;
 
 async function createDetector () {
     switch (STATE.model) {
@@ -37,7 +42,8 @@ async function createDetector () {
                     runtime,
                     modelType: STATE.modelConfig.type,
                     maxHands: STATE.modelConfig.maxNumHands,
-                    solutionPath: `https://cdn.jsdelivr.net/npm/@mediapipe/hands@${mpHands.VERSION}`,
+                    // @ts-ignore
+                    solutionPath: window.__FM_MIRROR__ + `/@mediapipe/hands@${mpHands.VERSION}`,
                 });
             } else if (runtime === 'tfjs') {
                 return handdetection.createDetector(STATE.model, {
@@ -133,10 +139,27 @@ async function renderPrediction () {
     rafId = requestAnimationFrame(renderPrediction);
 }
 
-export async function initHandMouse (options: ICameraOptions & {
+let initialized = false;
+let cameraPromise: Promise<FingerMouseClient>;
+
+export async function initFingerMouse (options: ICameraOptions & {
     showOriginPointer?: boolean;
     showPanel?: boolean;
+    cdnMirror?: string;
 } = {}) {
+    if (initialized) {
+        console.warn('HandMouse already initialized');
+        return cameraPromise;
+    }
+    
+    const {promise, resolve} = withResolve();
+    cameraPromise = promise;
+    initialized = true;
+
+    if (options.cdnMirror) {
+        // @ts-ignore
+        window.__FM_MIRROR__ = options.cdnMirror;
+    }
 
     let css = '';
 
@@ -151,23 +174,19 @@ export async function initHandMouse (options: ICameraOptions & {
         style.innerHTML = css;
         document.head.appendChild(style);
     }
-
     // Gui content will change depending on which model is in the query string.
     // const urlParams = new URLSearchParams(window.location.search);
-
     await setupDatGui({model: 'mediapipe_hands'});
-
     camera = await Camera.setupCamera(STATE.camera, options);
-
     await setBackendAndEnvFlags(STATE.flags, STATE.backend);
-
     detector = await createDetector();
-
     renderPrediction();
+    resolve(camera.client);
+    return camera.client;
 }
 
 
-// initHandMouse({
+// initFingerMouse({
 //     onRenderReady () {
 //         console.log('render ready');
 //     }

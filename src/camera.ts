@@ -17,7 +17,7 @@
 
 import * as params from './shared/params';
 import {isMobile} from './shared/util';
-import {Client, IClientOptions} from './client';
+import {FingerMouseClient, IClientOptions} from './client';
 
 
 const fingerLookupIndices = {
@@ -30,29 +30,45 @@ const fingerLookupIndices = {
 
 export interface ICameraOptions extends IClientOptions {
     showCamera?: boolean;
+    showHandSkeleton?: boolean;
     fingerColor?: string;
     touchedFingerColor?: string;
     lineColor?: string;
-    whichHand?: 'left'|'right';
-    onRenderReady?: ()=>void;
+    whichHand?: 'left'|'right'|'auto';
 }
 
 export class Camera {
     static instance: Camera;
-    private video: HTMLVideoElement;
+    video: HTMLVideoElement;
     private canvas: HTMLCanvasElement;
     private ctx: CanvasRenderingContext2D;
-    private client: Client;
+    client: FingerMouseClient;
+
+    private stream: MediaStream;
+
+    destroy () {
+        this.video.srcObject = null;
+        this.video.remove();
+        this.canvas.remove();
+
+        if (this.stream) {
+            this.stream.getTracks().forEach((track) => {
+                track.stop();
+            });
+        }
+    }
     
-    private isRenderReady = false;
+    get mouse () {
+        return this.client.mouse;
+    }
     // @ts-ignore
     private options: Required<ICameraOptions> = {
         showCamera: false,
+        showHandSkeleton: true,
         fingerColor: 'Red',
         touchedFingerColor: 'Green',
         lineColor: 'White',
-        whichHand: 'right',
-        onRenderReady: () => {}
+        whichHand: 'auto',
     };
 
     constructor (options: ICameraOptions = {}) {
@@ -62,7 +78,10 @@ export class Camera {
         Object.assign(this.options, options);
         this.video = document.createElement('video');
         this.canvas = document.createElement('canvas');
-        this.client = new Client(options);
+        this.client = new FingerMouseClient(options);
+        this.client.destroy = () => {
+            this.destroy();
+        };
         this.ctx = this.canvas.getContext('2d')!;
         document.body.appendChild(this.canvas);
         this.canvas.setAttribute('style', `
@@ -111,6 +130,8 @@ export class Camera {
 
         const camera = new Camera(options);
         camera.video.srcObject = stream;
+        camera.stream = stream;
+
 
         await new Promise((resolve) => {
             camera.video.onloadedmetadata = () => {
@@ -127,40 +148,16 @@ export class Camera {
 
         camera.canvas.width = videoWidth;
         camera.canvas.height = videoHeight;
-        camera.client.setSize(videoWidth, videoHeight);
+        camera.client._setSize(videoWidth, videoHeight);
         camera.ctx.translate(camera.video.videoWidth, 0);
         camera.ctx.scale(-1, 1);
 
         return camera;
     }
 
-    initResize () {
-        const debounce = (func, wait) => {
-            let timeout;
-            return function executedFunction (...args) {
-                const later = () => {
-                    clearTimeout(timeout);
-                    func(...args);
-                };
-                clearTimeout(timeout);
-                timeout = setTimeout(later, wait);
-            };
-        };
-
-        window.addEventListener(
-            'resize',
-            debounce(() => {
-                this.canvas.width = this.video.videoWidth;
-                this.canvas.height = this.video.videoHeight;
-                this.client.setSize(this.video.videoWidth, this.video.videoHeight);
-            }, 200)
-        );
-    }
-
     drawCtx () {
-        if (!this.isRenderReady) {
-            this.options.onRenderReady();
-            this.isRenderReady = true;
+        if (!this.client.isRenderReady) {
+            this.client._onReady();
         }
         this.ctx.clearRect(0, 0, this.video.videoWidth, this.video.videoHeight);
         if (this.options.showCamera) {
@@ -174,28 +171,22 @@ export class Camera {
         }
     }
 
-    /**
-   * Draw the keypoints on the video.
-   * @param hands A list of hands to render.
-   */
-    drawResults (hands) {
+    drawResults (hands: any[]) {
 
-        // ! 此处是镜像，所以需要左右反转一下
-        const useHand = hands.length === 1 ? hands[0] :
-            hands.find(item => item.handedness === 'Left');
+        const {whichHand} = this.options;
+
+        const useHand = (whichHand === 'auto') ?
+            hands[hands.length - 1] :
+            // ! 此处是镜像，所以需要左右反转一下
+            hands.find(item => item.handedness === (whichHand === 'left' ? 'Right' : 'Left'));
         
         if (useHand?.keypoints != null) {
-            this.client.receiveHand(useHand);
+            this.client._receiveHand(useHand);
             this.drawKeypoints(useHand.keypoints);
         }
     }
-
-    /**
-   * Draw the keypoints on the video.
-   * @param keypoints A list of keypoints.
-   * @param handedness Label of hand (either Left or Right).
-   */
-    drawKeypoints (keypoints) {
+    drawKeypoints (keypoints: any[]) {
+        if (!this.options.showHandSkeleton) return;
         const keypointsArray = keypoints;
         // console.log(keypointsArray);
 
